@@ -11,17 +11,17 @@ const COLORS = [
   ['#e02b2b', '#fff'], ['#d9d629', '#10131c'], ['#5b2be0', '#fff'],
 ];
 // Tallest spine is 280px, matching the open book cover
-const HEIGHTS = [248, 218, 278, 266, 268, 258, 278, 218, 238, 238, 272, 226, 254];
+const HEIGHTS = [248, 218, 278, 266, 268, 258, 278, 258, 238, 238, 272, 226, 254];
 
 export default function BookShelf() {
-  const [current, setCurrent] = useState(2);
+  const [current, setCurrent] = useState(null); // every book starts closed
   const [open, setOpen] = useState(false);
   const shelf = useRef(null);
   const picked = useRef(false);
 
   // After a tap, scroll the shelf so the whole cover is visible.
   useEffect(() => {
-    if (!picked.current) return;
+    if (!picked.current || current === null) return;
     const box = shelf.current;
     const cover = box.querySelector('.cover');
     const left = cover.getBoundingClientRect().left - box.getBoundingClientRect().left;
@@ -34,7 +34,7 @@ export default function BookShelf() {
     setCurrent(i);
   }
 
-  const [title, , sections] = BOOKS[current];
+  const [title, , sections] = current === null ? [] : BOOKS[current];
   const count = sections ? sections.reduce((n, s) => n + s.items.filter((x) => !x.head).length, 0) : 0;
 
   return (
@@ -47,7 +47,7 @@ export default function BookShelf() {
       <div className="shelf" ref={shelf}>
         {BOOKS.map(([name, , secs], i) =>
           i === current ? (
-            <button key={name} className="cover" aria-pressed="true" data-book={i}>
+            <button key={name} className="cover" aria-pressed="true" data-book={i} title="Close this book" onClick={() => setCurrent(null)}>
               <small>Class 12</small>
               <strong>{name}</strong>
               <em>[ {i + 1} ]</em>
@@ -64,13 +64,15 @@ export default function BookShelf() {
         )}
       </div>
       <div className="plank" />
-      <div className="book-panel" aria-live="polite">
-        <div>
-          <h4>{title}</h4>
-          <p>{sections ? `${sections.length} chapters · ${count} points and questions · from Integral Education notes` : 'Notes for this book have not been added yet.'}</p>
+      {current !== null && (
+        <div className="book-panel" aria-live="polite">
+          <div>
+            <h4>{title}</h4>
+            <p>{sections ? `${sections.length} chapters · ${count} points and questions · from Integral Education notes` : 'Notes for this book have not been added yet.'}</p>
+          </div>
+          {sections && <button className="btn primary" id="openBook" onClick={() => setOpen(true)}>Open the lab</button>}
         </div>
-        {sections && <button className="btn primary" id="openBook" onClick={() => setOpen(true)}>Open the lab</button>}
-      </div>
+      )}
       {open && <Reader book={BOOKS[current]} onClose={() => setOpen(false)} />}
     </div>
   );
