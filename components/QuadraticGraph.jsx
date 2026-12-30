@@ -13,13 +13,14 @@ export default function QuadraticGraph({ a, b, c, roots, vertex, label }) {
   const dot = (x, y, className, key) => <circle key={key} className={className} cx={X(x)} cy={Y(y)} r="6" />;
 
   return (
-    <svg className="plot" viewBox="0 0 720 480" role="img" aria-label={label}>
+    <svg className="plot" viewBox="0 0 720 480" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label}>
       {range(-9, 9).map((i) => <path key={`v${i}`} className="g" d={`M${X(i)},0V480`} />)}
       {range(-6, 6).map((j) => <path key={`h${j}`} className="g" d={`M0,${Y(j)}H720`} />)}
       <path className="axis" d={`M0,${Y(0)}H720M${X(0)},0V480`} />
       {range(-8, 8).filter(Boolean).map((i) => <text key={`x${i}`} x={X(i)} y={Y(0) + 16} textAnchor="middle">{i}</text>)}
       {range(-5, 5).filter(Boolean).map((j) => <text key={`y${j}`} x={X(0) - 6} y={Y(j) + 4} textAnchor="end">{j}</text>)}
-      <text className="label" x="706" y={Y(0) - 8}>x</text>
+      <text className="label x-wide" x="706" y={Y(0) - 8}>x</text>
+      <text className="label x-narrow" x={X(5.3)} y={Y(0) - 8}>x</text>
       <text className="label" x={X(0) + 8} y="14">y</text>
       <path className="curve" d={path} />
       {vertex && <path className="dash-line" d={`M${X(vertex[0])},0V480`} />}
